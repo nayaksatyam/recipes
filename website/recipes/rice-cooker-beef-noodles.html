@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rice cooker beef noodles</title>
+<meta name="claude:search" content="A recipe page for rice cooker beef stir-fried rice noodles, with ingredients to tick off, numbered steps, a 10-minute timer and a drawing of how the pot is layered.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head><body>
+<header class="field dish"><div class="wrap">
+  <nav><a href="../index.html">All recipes</a></nav>
+  <div>
+    <h1>Rice cooker beef stir-fried rice noodles</h1>
+    <p class="ko" lang="ko">밥솥 우삼겹 볶음쌀국수</p>
+    <p>Everything steams in the rice cooker at once, eggs included. Then you mix it and eat.</p>
+    <dl class="facts"><div><dt>Serves</dt><dd>1</dd></div><div><dt>Cooking</dt><dd>10 minutes</dd></div><div><dt>Before you start</dt><dd>Soak the noodles</dd></div></dl>
+  </div>
+  <div class="art" data-art="bowl"></div>
+</div></header>
+<main>
+<div class="wrap cook">
+  <section><h2>Ingredients</h2><div id="ing"></div><button id="clear" type="button">Clear ticks</button></section>
+  <section><h2>Method</h2>
+    <ol class="steps">
+      <li><div>Put the soaked noodles, beef and green onions in the rice cooker pot. Toss with a drizzle of oil so the noodles don't clump.</div></li>
+      <li><div>Add all the sauce ingredients.</div></li>
+      <li><div>Layer the bean sprouts on top.</div></li>
+      <li><div>Set a lightly oiled heatproof plate over the sprouts and crack the eggs onto it.</div></li>
+      <li><div>Cook on the Steam setting for 10 minutes.
+        <div class="timer"><output id="left" role="timer">10:00</output><button id="go" type="button">Start timer</button><button id="reset" type="button">Reset</button></div></div></li>
+      <li><div>Lift out the eggs, then mix the noodles, beef and sauce thoroughly.</div></li>
+      <li><div>Top with the eggs, peanuts, green onions and chili flakes, then add lemon if you like.</div></li>
+    </ol>
+  </section>
+</div>
+<section class="pot"><div class="wrap">
+  <h2>How it stacks in the pot</h2>
+  <ul class="layers">
+    <li><div data-art="eggs"></div><div><b>Eggs on a plate</b><span>Goes in last</span></div></li>
+    <li><div data-art="sprouts"></div><div><b>Bean sprouts</b><span>Hold up the plate</span></div></li>
+    <li><div data-art="sauce"></div><div><b>Sauce</b><span>Poured over the noodles</span></div></li>
+    <li><div data-art="noodles"></div><div><b>Noodles, beef, green onions</b><span>Tossed in oil first</span></div></li>
+  </ul>
+</div></section>
+<section class="wrap notes">
+  <h2>Before you cook</h2>
+  <p>These notes were added later and aren't part of the original recipe.</p>
+  <dl>
+    <div><dt>Spoon size</dt><dd>The source only says "spoonfuls". A tablespoon is a reasonable guess, but start with a little less soy sauce and adjust at the end.</dd></div>
+    <div><dt>Soaking the noodles</dt><dd>Soak until pliable but still firm, usually about 30 minutes in room-temperature water, or follow the package.</dd></div>
+    <div><dt>No tuna extract?</dt><dd>Use a smaller amount of fish sauce, since it's stronger, or a pinch of dashi powder.</dd></div>
+    <div><dt>Basic rice cookers</dt><dd>The original appears to use a Korean multi-function cooker. Yours may need longer, so check that the beef is cooked through and the eggs are set.</dd></div>
+  </dl>
+</section>
+</main>
+<footer><div class="wrap">Recipe by bearwife. <a href="https://www.facebook.com/reel/1488678559352324">Watch the original reel on Facebook</a></div></footer>
+<script src="../art.js"></script>
+<script>{
+const $ = i => document.getElementById(i), KEY = 'rice-cooker-beef-noodles';
+let s = {ticks: [], end: 0};
+try { s = {...s, ...JSON.parse(localStorage.getItem(KEY))}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+const groups = {
+  'Main': ['1 serving flat rice noodles, pre-soaked', '2 handfuls thinly sliced beef short plate', '2 handfuls mung bean sprouts', '2 eggs', 'Plenty of green onions, chopped', 'Cooking oil'],
+  'Sauce': ['2 spoonfuls soy sauce', '1 spoonful dark soy sauce (optional)', '1 spoonful oyster sauce', '½ spoonful tuna extract (chamchiaek)', '2 spoonfuls agave syrup', 'Sriracha, to taste', 'A little minced garlic'],
+  'To finish': ['Crushed peanuts', 'Chopped green onions', 'Korean chili flakes (gochugaru)', 'Squeeze of lemon (optional)']
+};
+$('ing').innerHTML = Object.entries(groups).map(([g, l], n) => `<h3>${g}</h3><ul class="ing">${l.map((t, i) => `<li><label><input type="checkbox" id="i${n}-${i}"${s.ticks.includes(`i${n}-${i}`) ? ' checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>`).join('');
+const boxes = [...document.querySelectorAll('.ing input')];
+$('ing').addEventListener('change', () => { s.ticks = boxes.filter(b => b.checked).map(b => b.id); save(); });
+$('clear').addEventListener('click', () => { boxes.forEach(b => b.checked = false); s.ticks = []; save(); });
+
+// Timer counts to a saved end time, so a reload or a sleeping phone doesn't lose it.
+const show = () => {
+  const n = s.end ? Math.max(0, Math.ceil((s.end - Date.now()) / 1000)) : 600;
+  $('left').textContent = n ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : 'Done';
+  $('go').hidden = !!s.end;
+};
+$('go').addEventListener('click', () => { s.end = Date.now() + 600000; save(); show(); $('reset').focus(); });
+$('reset').addEventListener('click', () => { s.end = 0; save(); show(); });
+setInterval(show, 500); show(); drawArt();
+}</script>
+</body></html>
